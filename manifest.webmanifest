@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "夢界測量 · Oneirometry",
+  "short_name": "Oneirometry",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#19151b",
+  "theme_color": "#19151b",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
+}
