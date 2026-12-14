@@ -689,4 +689,32 @@ initStorage().then(()=>{encounterStart();render();const callId=new URL(location.
 #loreScreen .lore-story{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;margin:0;padding:12px 0;min-height:14em!important}
 #loreScreen .lore-line{flex:none;width:100%}
 #loreScreen .lore-pause{flex:none}
-</style></body></html>
+/* iOS fixed navigation viewport recovery */
+nav#nav{transform:translate3d(0,var(--nav-viewport-shift,0px),0)}
+</style><script>
+(function(){
+  const nav=document.getElementById('nav'), vv=window.visualViewport;
+  if(!nav||!vv||!(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)))return;
+  let frame=0,shift=0;
+  function sync(){
+    frame=0;
+    const rect=nav.getBoundingClientRect();
+    if(!rect.height||Math.abs(vv.scale-1)>0.01)return;
+    const focused=document.activeElement;
+    const editing=focused&&focused.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),[contenteditable="true"]');
+    if(editing&&document.documentElement.clientHeight-vv.height>120)return;
+    const next=Math.round(shift+vv.offsetTop+vv.height-rect.bottom);
+    if(!Number.isFinite(next)||Math.abs(next-shift)<=1)return;
+    shift=next;
+    nav.style.setProperty('--nav-viewport-shift',shift+'px');
+  }
+  function queue(){if(!frame)frame=requestAnimationFrame(sync);}
+  vv.addEventListener('resize',queue,{passive:true});
+  vv.addEventListener('scroll',queue,{passive:true});
+  for(const event of ['scroll','resize','orientationchange','pageshow','touchend'])window.addEventListener(event,queue,{passive:true});
+  document.addEventListener('focusout',queue);
+  document.addEventListener('visibilitychange',queue);
+  queue();
+})();
+</script>
+</body></html>
